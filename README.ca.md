@@ -10,7 +10,7 @@ Desenvolupador full-stack i enginyer de sistemes d'IA de **Barcelona**, amb expe
 
 - **Lliurament de punta a punta:** porto els productes dels requisits a producció. AGC Padel Academy (reserves i pagaments amb Stripe) és en directe amb usuaris reals (unes 50 reserves al mes).
 - **Integracions i dades:** vaig liderar la migració d'una aplicació de dades interna a l'ERP d'una empresa, i he treballat com a administrador de bases de dades en sistemes multinacionals.
-- **IA mesurada, no suposada:** sistemes d'agents amb LLMs locals, amb 834 tests offline i benchmarks sobre prompts reals.
+- **IA mesurada, no suposada:** un harness de desenvolupament multiagent i multiproveïdor (LLMs locals i Claude) amb 2.102 casos de test offline en 40 suites, proves de mutació de les regles de seguretat i 95 informes d'auditoria escrits.
 
 ## 💼 Experiència
 
@@ -57,7 +57,7 @@ Resum extret del codi dels meus repositoris (públics i privats). Els projectes 
 
 | Àrea | Tecnologies | Per a què les he aplicat |
 |---|---|---|
-| **🤖 Agents d'IA i LLMs** | Ollama · Qwen 3.5/3.6 · Claude · LangChain · LangGraph · MCP · Hugging Face | Harness multiagent dirigit per especificacions amb pressupost de tokens, telemetria i benchmarks de models; un chatbot multiagent (Flask + LangGraph + Vue) que analitza i instal·la repositoris de GitHub; experiments amb un servidor MCP local. |
+| **🤖 Agents d'IA i LLMs** | Ollama · Qwen 3.5/3.6 · Claude (API i CLI) · APIs compatibles amb OpenAI · LangChain · LangGraph · MCP · Hugging Face | Harness multiagent dirigit per especificacions que escala dels models locals a Claude, amb pressupost de tokens, registre de despesa, registre d'auditoria de les dades enviades a proveïdors remots, telemetria i benchmarks de models; un chatbot multiagent (Flask + LangGraph + Vue) que analitza i instal·la repositoris de GitHub; experiments amb un servidor MCP local. |
 | **🧠 Deep learning i NLP** | PyTorch · torchvision · Transformers · Pinecone | Implementació pròpia de xarxes neuronals, classificació d'imatges (dataset de melanoma), models tabulars, LSTM, Transformers i GPT-2, i un pipeline RAG amb base de dades vectorial. |
 | **📈 ML clàssic i RL** | scikit-learn · pandas · NumPy · seaborn · Gymnasium · R | Classificació sobre datasets d'Iris, vi i malaltia cardíaca, cerca en laberints (A*), scripts d'estadística en R i un agent DQN (replay buffer, epsilon-greedy) sobre CartPole escrit mòdul a mòdul. |
 | **👁️ Visió i àudio** | OpenCV · Ultralytics YOLO · Supervision · wav2vec | Detecció d'objectes i supervisió sobre vídeo, i exploració d'àudio de veu i vocals. |
@@ -66,7 +66,7 @@ Resum extret del codi dels meus repositoris (públics i privats). Els projectes 
 | **🗄️ Dades i pagaments** | PostgreSQL · SQLite · SQL · JDBC · Stripe | Esquemes relacionals i migracions, Stripe Checkout confirmat per webhooks i accés a bases de dades des de Java. |
 | **📱 Mòbil i escriptori** | Flutter/Dart · Kotlin · Java (Swing/AWT, concurrència, JUnit) · React Native | Dashboard d'administració en Flutter (provider, gràfics, calendari) sobre un backend PHP; apps Android en Kotlin; aplicacions d'escriptori en Java; prova tècnica de React Native + TypeScript. |
 | **🚢 DevOps i eines** | Git/GitHub · Docker Compose · certbot · cron · AWS (S3, CloudFront, Route 53) · PowerShell | Tags per fase i worktrees; desplegament amb contenidors, HTTPS i tasques programades en projectes privats; hosting estàtic a AWS; automatització en PowerShell 5.1 i un runner de tests propi. |
-| **🧪 Pràctiques d'enginyeria** | Desenvolupament dirigit per especificacions · tests golden i de mutació · telemetria · auditories · i18n | Especificacions revisades abans del codi, suites de test offline amb tripwire del repositori, calibratge mesurat dels pressupostos de models i informes d'auditoria escrits. |
+| **🧪 Pràctiques d'enginyeria** | Desenvolupament dirigit per especificacions · tests golden i de mutació · telemetria · auditories · mínim privilegi · i18n | Especificacions revisades i aprovades abans del codi, suites de test offline amb tripwire del repositori, límits de despesa que tanquen per defecte, escaneig de secrets abans de cap crida a un model, aprovació humana de cada canvi aplicat a un projecte i informes d'auditoria per fase. |
 
 ![PowerShell](https://img.shields.io/badge/PowerShell-5391FE?style=flat&logo=powershell&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
@@ -86,34 +86,43 @@ Resum extret del codi dels meus repositoris (públics i privats). Els projectes 
 
 ## 🔭 Projecte destacat: [AI-Dev-Harness](https://github.com/Josafe/AI-Dev-Harness)
 
-Entorn multiagent i multimodel per al **desenvolupament dirigit per especificacions (SDD)**. Models locals (Qwen 3.5 / 3.6 amb Ollama) per a tasques senzilles i Claude com a orquestrador i revisor segons la dificultat. Tot el treball passa per un cicle **spec → revisió → revisió de l'spec → implementació**, amb aprovació humana a cada pas.
+Entorn multiagent i multimodel per al **desenvolupament dirigit per especificacions (SDD)**. Els models locals (Qwen 3.5 / 3.6 amb Ollama) fan el que poden; **Claude** orquestra, revisa i assumeix els passos massa difícils per a ells. Cada canvi segueix spec → revisió → revisió de la spec → **aprovació humana** → proposta de canvi → **aplicació aprovada per una persona** amb verificació, i res no arriba a un model, a un fitxer o a un proveïdor remot si una regla explícita no ho permet.
 
-<img src="assets/ca/kpi.svg" alt="AI-Dev-Harness en xifres: 150 commits, 834 casos de test, 21 suites, 3,5 línies de test per línia de codi" width="100%">
+<img src="assets/ca/kpi.svg" alt="AI-Dev-Harness en xifres: 422 commits, 2.102 casos de test, 40 suites, 95 informes d'auditoria" width="100%">
 
 <details>
-<summary><b>Arquitectura, tests i benchmarks d'AI-Dev-Harness</b></summary>
+<summary><b>Fases, seguretat, tests, benchmarks i propers passos</b></summary>
 
-**Què hi ha dins**
+### 🧱 Construït fase a fase
 
-| Peça | Què fa |
+Cada fase té una especificació, una revisió aprovada, paquets, una QA final i un tag de git.
+
+| Fase | Què va afegir |
 |---|---|
-| `scripts/specify.ps1`, `review-spec.ps1`, `revise-spec.ps1` | Flux SDD amb agents especialitzats (spec, reviewer, reviser, developer) |
-| `scripts/run-agent.ps1` | Executa qualsevol agent definit a `.ai/agents/` sota un contracte comú |
-| `scripts/validate-spec.ps1` | Validador d'especificacions (estructura i semàntica) |
-| `scripts/build-context.ps1`, `scan-repository.ps1` | Context del repositori per als agents, amb pressupost de tokens |
-| `scripts/lib/` | Motor compartit: registre de models/perfils, crides a Ollama, telemetria, reintents |
-| `.ai/config.json` | Registre únic de models, perfils i límits (res hardcodejat als scripts) |
+| 0–2 | Correcció de defectes; un registre únic de models, perfils i límits; un motor comú amb pressupost de tokens, reintents i telemetria; calibratge mesurat dels pressupostos de context |
+| 3 | Una CLI unificada (`harness.ps1`) amb manifests d'execució, codis de sortida i categories d'error |
+| 4 | Integració amb Claude Code: regles de permisos, un hook `PreToolUse`, un subagent revisor de només lectura i una skill de flux de treball |
+| 5 | Un agent desenvolupador que escriu **propostes de canvi**, mai fitxers |
+| 6 | Aplicació controlada: el propietari aprova cada execució, la proposta es verifica abans de la primera escriptura, amb còpies de seguretat, rollback i registres d'aplicació |
+| 7 | **Proveïdors i escalat:** Ollama, APIs compatibles amb OpenAI, l'API d'Anthropic i la CLI de Claude; cadenes de local a remot segons disparadors; un **opt-in** escrit abans que cap dada surti de la màquina, un **registre de despesa que tanca per defecte** i un **registre d'auditoria** del que s'ha enviat i a qui |
+| 8 *(en curs)* | **Preparació per a projectes web reals:** una política de fitxers única, tipus de fitxer web, més noms sensibles, un **escaneig de secrets** de cada fitxer de context abans de cap crida a un model, límits configurables i comprovacions en viu dels proveïdors |
+
+### 🔐 Seguretat per disseny
+
+- Els models només reben i retornen text: sense eines ni accés a fitxers. Tot el que produeix un model és un esborrany no fiable.
+- Els fitxers sensibles (`.env*`, claus i certificats, `wp-config.php`, estat de Terraform, bases de dades...) no arriben mai a un model; a més, els fitxers de context s'escanegen buscant claus d'API de proveïdors de núvol, pagaments, allotjament de codi i IA, i l'execució s'atura indicant el fitxer i la línia, mai el secret.
+- Les crides remotes són opt-in, limitades per execució i per dia, i queden registrades.
+- El proveïdor de la CLI de Claude s'executa aïllat (sense eines, hooks, memòria ni instruccions del projecte); si passa el temps límit, es tanca tot el seu arbre de processos.
 
 ### 🧪 Tests
 
-- 22 suites en **Windows PowerShell 5.1** (834 casos executats offline, 0 fallits), cadascuna en el seu propi procés, executades per `scripts/test-all.ps1`.
-- El runner **falla qualsevol suite que modifiqui el repositori** (tripwire) i diferencia `PASS`, `PASS WITH SKIPS` i `FAIL`; els tests que necessiten un model real només s'executen amb `-IncludeLive`.
-- Tests *golden* dels prompts, *mocks* d'Ollama (fake host per TCP local) i fixtures d'especificacions vàlides i invàlides.
-- **Mutation testing** a mà: 20 mutants de la configuració, tots detectats pels tests (vegeu l'informe de calibratge).
+- 40 suites en **Windows PowerShell 5.1**, cadascuna en el seu propi procés, executades per `scripts/test-all.ps1`: **2.102 casos, 0 fallits** a l'execució del 9-12-2026 (39 suites offline; una necessita un model real).
+- El runner **fa fallar qualsevol suite que modifiqui el repositori** (tripwire) i distingeix `PASS`, `PASS WITH SKIPS` i `FAIL`.
+- Prompts golden, transports HTTP i de processos simulats, fixtures i **proves de mutació** de les regles de seguretat clau.
+- Comprovació en viu del proveïdor de la CLI de Claude: el cost informat coincideix amb la taula de preus, un temps límit no deixa cap procés orfe i un fitxer d'instruccions "canari" no arriba mai al model.
 
-<img src="assets/ca/tests-per-suite.svg" alt="Casos de test per suite" width="100%">
+<img src="assets/ca/tests-per-suite.svg" alt="Casos de test per suite, execució del 9 de desembre de 2026" width="100%">
 
-> Execució del 26-11-2026 sense Ollama: 21 de 22 suites executades (una necessita un model real). El runner va marcar 2 suites com a FAIL només pel *tripwire*, perquè un altre worktree del projecte es modificava durant l'execució; els seus casos van passar tots.
 
 ### 📊 Benchmarks i validació de models
 
@@ -129,19 +138,25 @@ Entorn multiagent i multimodel per al **desenvolupament dirigit per especificaci
 
 ### 🗓️ Ritme de desenvolupament
 
-<img src="assets/ca/commits-timeline.svg" alt="Commits per dia del 17 al 26 de novembre amb les fites de fase" width="100%">
+<img src="assets/ca/commits-timeline.svg" alt="Commits per dia del 17 de novembre al 9 de desembre amb els tags de fase" width="100%">
+
+### 🗺️ Propers passos
+
+1. Tancar la fase 8: límits, avisos de canvis de dependències, comprovacions en viu dels proveïdors HTTP i el protocol del pilot.
+2. **Gener de 2027:** un pilot en un projecte web real, amb l'evidència registrada.
+3. Després, projectes per a **petites i mitjanes empreses**: modernitzar facturació, reserves i enviaments amb assistència d'IA mesurada i aprovada per una persona.
 
 ### 📚 Documentació de l'enginyeria
 
-El projecte documenta cada fase amb informes d'auditoria independents, indicant què és *FACT*, *DECISION*, *ASSUMPTION* o *NOT VERIFIED*:
+Cada fase està documentada amb informes d'auditoria independents, que etiqueten què és *FET*, *DECISIÓ*, *SUPOSICIÓ* o *NO VERIFICAT*:
 
-- [Roadmap de modernització](https://github.com/Josafe/AI-Dev-Harness/blob/master/docs/roadmap/modernization-roadmap.md)
-- [Validació de models (ronda 2)](https://github.com/Josafe/AI-Dev-Harness/blob/master/docs/audits/2026-11-19-model-validation-2.md)
+- [Full de ruta de modernització](https://github.com/Josafe/AI-Dev-Harness/blob/master/docs/roadmap/modernization-roadmap.md)
+- [Especificació de la fase 8: preparació del pilot](https://github.com/Josafe/AI-Dev-Harness/blob/master/specs/harness-phase-8-pilot-readiness.md)
+- [QA final de la fase 7: proveïdors i escalat](https://github.com/Josafe/AI-Dev-Harness/blob/master/docs/audits/2026-12-09-phase7-final-qa.md)
 - [Calibratge de la fase 2](https://github.com/Josafe/AI-Dev-Harness/blob/master/docs/audits/2026-11-25-phase2-calibration.md)
-- [QA final de la fase 2](https://github.com/Josafe/AI-Dev-Harness/blob/master/docs/audits/2026-11-26-phase2-final-qa.md)
-- [Revisió de la porta de la fase 3A](https://github.com/Josafe/AI-Dev-Harness/blob/master/docs/audits/2026-11-26-phase3a-gate-review.md)
+- [Validació de models (ronda 2)](https://github.com/Josafe/AI-Dev-Harness/blob/master/docs/audits/2026-11-19-model-validation-2.md)
 
-**Stack:** PowerShell 5.1 · Ollama · Qwen 3.5 / 3.6 · Claude · Git · Specification-Driven Development
+**Stack:** PowerShell 5.1 · Ollama · Qwen 3.5 / 3.6 · Claude (API i CLI) · APIs compatibles amb OpenAI · Git · Desenvolupament dirigit per especificacions
 
 </details>
 

@@ -10,7 +10,7 @@ Full-stack developer and AI systems engineer from **Barcelona**, with profession
 
 - **End-to-end delivery:** I take products from requirements to production. AGC Padel Academy (booking and Stripe payments) is live with real users (~50 bookings per month).
 - **Integrations and data:** I led the migration of an internal data application into a company ERP, and I have worked as a database administrator on multinational systems.
-- **AI that is measured, not assumed:** agent systems with local LLMs, backed by 834 offline tests and benchmarks on real prompts.
+- **AI that is measured, not assumed:** a multi-agent, multi-provider development harness (local LLMs plus Claude) with 2,102 offline test cases in 40 suites, mutation proofs on its security rules and 95 written audit reports.
 
 ## 💼 Experience
 
@@ -57,7 +57,7 @@ Summary drawn from the code of my repositories (public and private). Private pro
 
 | Area | Technologies | What I've applied them to |
 |---|---|---|
-| **🤖 AI agents & LLMs** | Ollama · Qwen 3.5/3.6 · Claude · LangChain · LangGraph · MCP · Hugging Face | Specification-driven multi-agent harness with token budgeting, telemetry and model benchmarks; a multi-agent chatbot (Flask + LangGraph + Vue) that analyses and installs GitHub repositories; local MCP server experiments. |
+| **🤖 AI agents & LLMs** | Ollama · Qwen 3.5/3.6 · Claude (API and CLI) · OpenAI-compatible APIs · LangChain · LangGraph · MCP · Hugging Face | Specification-driven multi-agent harness that escalates from local models to Claude, with token budgeting, a spend ledger, an audit record of the data sent to remote providers, telemetry and model benchmarks; a multi-agent chatbot (Flask + LangGraph + Vue) that analyses and installs GitHub repositories; local MCP server experiments. |
 | **🧠 Deep learning & NLP** | PyTorch · torchvision · Transformers · Pinecone | Own neural-network implementation, image classification (melanoma dataset), tabular models, LSTM, Transformers and GPT-2, and a RAG pipeline with a vector database. |
 | **📈 Classical ML & RL** | scikit-learn · pandas · NumPy · seaborn · Gymnasium · R | Classification on Iris, wine and heart-disease datasets, maze search (A*), statistics scripts in R, and a DQN agent (replay buffer, epsilon-greedy) on CartPole written module by module. |
 | **👁️ Vision & audio** | OpenCV · Ultralytics YOLO · Supervision · wav2vec | Object detection and supervision on video, and speech/vowel audio exploration. |
@@ -66,7 +66,7 @@ Summary drawn from the code of my repositories (public and private). Private pro
 | **🗄️ Data & payments** | PostgreSQL · SQLite · SQL · JDBC · Stripe | Relational schemas and migrations, Stripe Checkout confirmed by webhooks, and database access from Java. |
 | **📱 Mobile & desktop** | Flutter/Dart · Kotlin · Java (Swing/AWT, concurrency, JUnit) · React Native | Flutter admin dashboard (provider, charts, calendar) over a PHP backend; Android apps in Kotlin; Java desktop applications; React Native + TypeScript technical test. |
 | **🚢 DevOps & tooling** | Git/GitHub · Docker Compose · certbot · cron · AWS (S3, CloudFront, Route 53) · PowerShell | Phase tags and worktrees; containerised deployment with HTTPS and scheduled jobs in private projects; static hosting on AWS; PowerShell 5.1 automation and a custom test runner. |
-| **🧪 Engineering practices** | Spec-driven development · golden and mutation testing · telemetry · audits · i18n | Specifications reviewed before code, offline test suites with a repository tripwire, measured calibration of model budgets and written audit reports. |
+| **🧪 Engineering practices** | Spec-driven development · golden and mutation testing · telemetry · audits · least privilege · i18n | Specifications reviewed and approved before code, offline test suites with a repository tripwire, fail-closed spend limits, a secret scan before any model call, human approval for every change applied to a project, and written audit reports per phase. |
 
 ![PowerShell](https://img.shields.io/badge/PowerShell-5391FE?style=flat&logo=powershell&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
@@ -86,34 +86,43 @@ Summary drawn from the code of my repositories (public and private). Private pro
 
 ## 🔭 Featured project: [AI-Dev-Harness](https://github.com/Josafe/AI-Dev-Harness)
 
-Multi-agent, multi-model environment for **specification-driven development (SDD)**. Local models (Qwen 3.5 / 3.6 with Ollama) handle simple tasks and Claude acts as orchestrator and reviewer depending on difficulty. All work follows a **spec → review → spec revision → implementation** cycle, with human approval at each step.
+Multi-agent, multi-model environment for **specification-driven development (SDD)**. Local models (Qwen 3.5 / 3.6 with Ollama) do what they can; **Claude** orchestrates, reviews and takes over the steps that are too hard for them. Every change goes spec → review → revision → **human approval** → change proposal → **human-approved application** with verification, and nothing reaches a model, a file or a remote provider unless an explicit rule allows it.
 
-<img src="assets/en/kpi.svg" alt="AI-Dev-Harness in numbers: 150 commits, 834 test cases, 21 suites, 3.5 test lines per source line" width="100%">
+<img src="assets/en/kpi.svg" alt="AI-Dev-Harness in numbers: 422 commits, 2,102 test cases, 40 suites, 95 audit reports" width="100%">
 
 <details>
-<summary><b>Architecture, tests and benchmarks of AI-Dev-Harness</b></summary>
+<summary><b>Phases, safety, tests, benchmarks and what comes next</b></summary>
 
-**What's inside**
+### 🧱 Built phase by phase
 
-| Piece | What it does |
+Each phase has a specification, an approved revision, packages, a final QA and a git tag.
+
+| Phase | What it added |
 |---|---|
-| `scripts/specify.ps1`, `review-spec.ps1`, `revise-spec.ps1` | SDD workflow with specialised agents (spec, reviewer, reviser, developer) |
-| `scripts/run-agent.ps1` | Runs any agent defined in `.ai/agents/` under a shared contract |
-| `scripts/validate-spec.ps1` | Specification validator (structure and semantics) |
-| `scripts/build-context.ps1`, `scan-repository.ps1` | Repository context for the agents, with a token budget |
-| `scripts/lib/` | Shared engine: model/profile registry, Ollama calls, telemetry, retries |
-| `.ai/config.json` | Single registry of models, profiles and limits (nothing hardcoded in the scripts) |
+| 0–2 | Defect fixes; a single registry of models, profiles and limits; a shared engine with token budgeting, retries and telemetry; measured calibration of context budgets |
+| 3 | A unified CLI (`harness.ps1`) with run manifests, exit codes and error categories |
+| 4 | Claude Code integration: permission rules, a `PreToolUse` hook, a read-only reviewer subagent and a workflow skill |
+| 5 | A developer agent that writes **change proposals**, never files |
+| 6 | Controlled application: the owner approves each run, the proposal is verified before the first write, with backups, rollback and application records |
+| 7 | **Providers and escalation:** Ollama, OpenAI-compatible APIs, the Anthropic API and the Claude CLI; chains from local to remote driven by triggers; a written **opt-in** before any data leaves the machine, a **fail-closed spend ledger** and an **audit record** of what was sent and to whom |
+| 8 *(in progress)* | **Readiness for real web projects:** one shared file policy, web file types, more sensitive names, a **secret scan** of every context file before any model call, configurable limits and live provider checks |
+
+### 🔐 Safety by design
+
+- Models only receive and return text: no tools, no file access. Every model output is an untrusted draft.
+- Sensitive files (`.env*`, keys and certificates, `wp-config.php`, Terraform state, database files...) never reach a model; context files are also scanned for API keys of cloud, payment, source-hosting and AI providers, and the run stops naming the file and line, never the secret.
+- Remote calls are opt-in, limited per run and per day, and recorded.
+- The Claude CLI provider runs isolated (no tools, hooks, memory or project instructions); on a timeout its whole process tree is killed.
 
 ### 🧪 Tests
 
-- 22 suites in **Windows PowerShell 5.1** (834 cases run offline, 0 failed), each in its own process, run by `scripts/test-all.ps1`.
-- The runner **fails any suite that modifies the repository** (tripwire) and distinguishes `PASS`, `PASS WITH SKIPS` and `FAIL`; tests that need a real model only run with `-IncludeLive`.
-- *Golden* prompt tests, Ollama *mocks* (local TCP fake host) and fixtures of valid and invalid specifications.
-- Hand-made **mutation testing**: 20 mutants of the configuration, all caught by the tests (see the calibration report).
+- 40 suites in **Windows PowerShell 5.1**, each in its own process, run by `scripts/test-all.ps1`: **2,102 cases, 0 failed** in the run of 9 Dec 2026 (39 suites run offline; one needs a real model).
+- The runner **fails any suite that modifies the repository** (tripwire) and distinguishes `PASS`, `PASS WITH SKIPS` and `FAIL`.
+- Golden prompts, fake HTTP and process transports, fixtures, and **mutation proofs** of the key security rules.
+- Live check of the Claude CLI provider: the reported cost matched the price table, a timeout left no orphan process, and a canary instruction file never reached the model.
 
-<img src="assets/en/tests-per-suite.svg" alt="Test cases per suite" width="100%">
+<img src="assets/en/tests-per-suite.svg" alt="Test cases per suite, run of 9 December 2026" width="100%">
 
-> Run of 2026-11-26 without Ollama: 21 of 22 suites executed (one needs a real model). The runner flagged 2 suites as FAIL only because of its *tripwire*: another worktree of the project was being modified during the run. All their test cases passed.
 
 ### 📊 Benchmarks and model validation
 
@@ -129,19 +138,25 @@ Multi-agent, multi-model environment for **specification-driven development (SDD
 
 ### 🗓️ Development pace
 
-<img src="assets/en/commits-timeline.svg" alt="Commits per day from 17 to 26 November with phase milestones" width="100%">
+<img src="assets/en/commits-timeline.svg" alt="Commits per day from 17 November to 9 December with the phase tags" width="100%">
+
+### 🗺️ What comes next
+
+1. Close phase 8: limits, flags for dependency changes, live checks of the HTTP providers, and the pilot protocol.
+2. **January 2027:** a pilot on a real web project, with the evidence recorded.
+3. Then projects for **small and medium businesses**: modernising billing, bookings and shipping with AI assistance that is measured and approved by a human.
 
 ### 📚 Engineering documentation
 
 Each phase is documented with independent audit reports, labelling what is *FACT*, *DECISION*, *ASSUMPTION* or *NOT VERIFIED*:
 
 - [Modernization roadmap](https://github.com/Josafe/AI-Dev-Harness/blob/master/docs/roadmap/modernization-roadmap.md)
-- [Model validation (round 2)](https://github.com/Josafe/AI-Dev-Harness/blob/master/docs/audits/2026-11-19-model-validation-2.md)
+- [Phase 8 specification: pilot readiness](https://github.com/Josafe/AI-Dev-Harness/blob/master/specs/harness-phase-8-pilot-readiness.md)
+- [Phase 7 final QA: providers and escalation](https://github.com/Josafe/AI-Dev-Harness/blob/master/docs/audits/2026-12-09-phase7-final-qa.md)
 - [Phase 2 calibration](https://github.com/Josafe/AI-Dev-Harness/blob/master/docs/audits/2026-11-25-phase2-calibration.md)
-- [Phase 2 final QA](https://github.com/Josafe/AI-Dev-Harness/blob/master/docs/audits/2026-11-26-phase2-final-qa.md)
-- [Phase 3A gate review](https://github.com/Josafe/AI-Dev-Harness/blob/master/docs/audits/2026-11-26-phase3a-gate-review.md)
+- [Model validation (round 2)](https://github.com/Josafe/AI-Dev-Harness/blob/master/docs/audits/2026-11-19-model-validation-2.md)
 
-**Stack:** PowerShell 5.1 · Ollama · Qwen 3.5 / 3.6 · Claude · Git · Specification-Driven Development
+**Stack:** PowerShell 5.1 · Ollama · Qwen 3.5 / 3.6 · Claude (API and CLI) · OpenAI-compatible APIs · Git · Specification-Driven Development
 
 </details>
 
